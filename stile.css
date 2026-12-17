@@ -1,0 +1,139 @@
+@font-face { font-family: "Krona One"; src: url("fonts/krona-one.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Albert Sans"; src: url("fonts/albert-sans.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+:root {
+  --notte: #06141b;
+  --raggio: #ffe6b8;
+  --segnale: #ff7a52;
+  --menta: #86e0cf;
+  --testo: #eef4ee;
+  --tenue: #a3bab9;
+  --u: min(1vw, 4.4px); /* 1% della larghezza, con un tetto per gli schermi grandi */
+  --su: env(safe-area-inset-top, 0px);
+  --giu: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
+  background: var(--notte); color: var(--testo);
+  font: 400 17px/1.5 "Albert Sans", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+main { position: absolute; inset: 0; pointer-events: none; }
+
+.scena {
+  position: absolute; inset: 0; margin: 0 auto; max-width: 480px;
+  padding: calc(var(--su) + 22px) 26px calc(var(--giu) + 26px);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+  opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s;
+}
+.scena.attiva { opacity: 1; visibility: visible; transition: opacity .9s ease .15s, visibility 0s; }
+.scena.attiva button { pointer-events: auto; }
+
+h1, h2 { font-family: "Krona One", "Albert Sans", sans-serif; font-weight: 400; line-height: 1.18; letter-spacing: -.02em; white-space: pre-line; text-wrap: balance; }
+h1 { font-size: calc(var(--u) * 8.4); }
+h2 { font-size: calc(var(--u) * 6.4); color: var(--raggio); }
+.centro { text-align: center; }
+.nota { font-size: 15px; color: var(--tenue); text-align: center; text-wrap: balance; }
+
+.basso { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid var(--menta); outline-offset: 4px; }
+.primario {
+  width: 100%; max-width: 330px; min-height: 58px; padding: 14px 22px; border-radius: 16px;
+  background: var(--raggio); color: #1b1204;
+  font-family: "Krona One", sans-serif; font-size: 15px; letter-spacing: -.01em;
+  box-shadow: 0 0 0 1px #fff3d955 inset, 0 0 44px #ffcf8238;
+  transition: transform .12s ease, background .2s;
+}
+.primario:active { transform: scale(.97); background: #fff3d9; }
+.lieve { min-height: 44px; padding: 8px 16px; color: var(--testo); font-weight: 600; font-size: 16px; text-shadow: 0 1px 8px var(--notte); }
+.lieve:active { color: var(--raggio); }
+
+/* chiamata */
+[data-scena="chiamata"] { justify-content: space-between; }
+[data-scena="chiamata"] .alto { height: 0; }
+[data-scena="chiamata"] .testo { display: grid; gap: 20px; }
+.rotta { display: grid; grid-template-columns: auto auto; justify-content: center; gap: 2px 14px; text-align: left; font-size: 18px; }
+.rotta span { color: var(--tenue); text-align: right; }
+.rotta b { font-weight: 600; }
+
+/* diario */
+[data-scena="diario"] .testo { padding-top: 46px; display: grid; gap: 22px; }
+#diario-righe { display: grid; gap: 14px; font-size: 18px; text-wrap: pretty; }
+#diario-istruzioni { list-style: none; padding: 0; width: 100%; max-width: 330px; margin-bottom: 8px; }
+#diario-istruzioni li { display: flex; gap: 14px; align-items: center; padding: 9px 0; border-top: 1px solid #86e0cf2e; font-size: 16px; }
+#diario-istruzioni svg { flex: none; width: 30px; height: 30px; }
+.arriva { opacity: 0; transform: translateY(8px); }
+.attiva .arriva { animation: arriva .7s ease forwards; animation-delay: calc(var(--i) * .5s + .3s); }
+@keyframes arriva { to { opacity: 1; transform: none; } }
+
+/* gioco */
+.cruscotto { display: flex; justify-content: space-between; align-items: flex-start; padding-right: 44px; }
+.conta { display: grid; line-height: 1.1; text-shadow: 0 1px 10px var(--notte); }
+.conta b { font: 400 44px/1 "Krona One", sans-serif; color: var(--raggio); font-variant-numeric: tabular-nums; }
+.conta span { font-size: 15px; color: var(--tenue); margin-top: 6px; }
+.conta.colpito b { color: var(--segnale); }
+#g-tappa {
+  position: absolute; left: 26px; right: 26px; top: calc(var(--su) + 118px);
+  text-align: center; font: 400 17px/1.35 "Krona One", sans-serif; text-wrap: balance;
+  opacity: 0; transition: opacity .35s; text-shadow: 0 1px 12px var(--notte), 0 0 24px var(--notte);
+}
+#g-tappa.visibile { opacity: 1; }
+
+body[data-scena="gioco"] canvas { cursor: none; } /* su PC il cursore è la nave */
+
+/* costellazione */
+[data-scena="costellazione"] .testo { padding-top: 46px; display: grid; gap: 10px; }
+
+/* gli auguri aspettano che il proiettore sia acceso */
+.scena[data-scena="auguri"].attiva { transition: opacity 1.1s ease 1.5s, visibility 0s; }
+.passante .nota { color: #dbe9e5; text-shadow: 0 0 10px var(--notte), 0 0 18px var(--notte), 0 1px 3px var(--notte); }
+
+/* proiezione: il testo è luce, quindi alone caldo */
+.proiezione .testo { padding-top: 7vh; text-shadow: 0 0 22px #ffcf8266, 0 1px 14px #06141bcc; }
+.proiezione h1 { color: #fff6e2; }
+.proiezione .riga { display: block; font-size: calc(var(--u) * 6); }
+.proiezione .nome { display: block; font-size: calc(var(--u) * 12.5); margin-top: 6px; }
+[data-scena="auguri"] .testo { padding-top: 15vh; }
+#m-testo { display: grid; gap: 14px; font-size: 18px; line-height: 1.48; text-wrap: balance; color: #fff6e2; padding-inline: 4px; }
+#m-testo .firma { font: 400 17px/1.3 "Krona One", sans-serif; color: var(--raggio); margin-top: 4px; }
+[data-scena="messaggio"] .basso { gap: 6px; }
+
+/* cielo */
+[data-scena="cielo"] .testo { padding-top: 30px; display: grid; gap: 10px; }
+#s-nome { font: 400 calc(var(--u) * 5.4)/1.3 "Krona One", sans-serif; color: var(--raggio); text-wrap: balance; min-height: 2.6em; text-shadow: 0 0 18px var(--notte); opacity: 0; transition: opacity .6s; }
+#s-nome.visibile { opacity: 1; }
+[data-scena="cielo"] .basso { gap: 4px; }
+
+#b-audio { position: absolute; z-index: 2; top: calc(var(--su) + 12px); right: max(12px, calc(50% - 232px)); width: 44px; padding: 0; display: grid; place-items: center; color: var(--tenue); }
+#b-audio .muto { display: none; }
+#b-audio[aria-pressed="false"] .muto { display: inline; }
+#b-audio[aria-pressed="false"] .onde { display: none; }
+
+/* schermi bassi (iPhone SE, barra di Safari aperta) */
+@media (max-height: 640px) {
+  html, body { font-size: 16px; }
+  .scena { padding-top: calc(var(--su) + 14px); padding-bottom: calc(var(--giu) + 14px); gap: 10px; }
+  h1 { font-size: calc(var(--u) * 7.6); }
+  h2 { font-size: calc(var(--u) * 5.6); }
+  [data-scena="diario"] .testo { padding-top: 30px; gap: 14px; }
+  #diario-righe, #m-testo { font-size: 16px; gap: 10px; }
+  #diario-istruzioni li { padding: 5px 0; }
+  .primario { min-height: 52px; }
+  .proiezione .testo { padding-top: 4vh; }
+  [data-scena="auguri"] .testo { padding-top: 11vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attiva .arriva { animation-duration: .01s; animation-delay: 0s; }
+}
+
+#ruota { display: none; }
+@media (orientation: landscape) and (max-height: 460px) and (pointer: coarse) {
+  main, #b-audio { visibility: hidden; }
+  .scena.attiva { visibility: hidden; }
+  #ruota { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font: 400 20px/1.4 "Krona One", sans-serif; color: var(--raggio); background: #06141bcc; }
+}
