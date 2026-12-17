@@ -67,11 +67,13 @@ const TESTI = {
   // 6. Il messaggio e il regalo
   messaggio: {
     testo: [
-      "Quarantotto giri attorno al Sole e hai ancora voglia di guardare in su.",
-      "Quindi quest'anno il cielo te lo portiamo a casa: il tuo regalo è un proiettore. Film, partite e, a luci spente, stelle e galassie sul soffitto.",
-      "Scegli tu la rotta. Noi portiamo i popcorn.",
+      "Quarantotto giri attorno al Sole ma l'avventura continua!",
+      "Ogni anno fai vedere le stelle alle coppie di neo sposi e spose e ci illumini con la tua determinazione e creatività...",
+      "...ora però stai bono e datti una regolata!",
+      "Per rilassarti il cielo te lo portiamo a casa: il tuo regalo è un proiettore di galassie. Spegni la luce, puntalo sul soffitto e la stanza diventa spazio aperto.",
+      "Scegli tu la rotta. Noi portiamo i popcorn."
     ],
-    firma: "Ti vogliamo bene",
+    firma: "Auguri da Gaspare, Valeria, Serena, Sara e Alessandro",
     bottone: "Esplora il cielo",
     rigioca: "Rigioca la missione",
   },
@@ -83,7 +85,7 @@ const TESTI = {
     nomi: {
       brodo: "Il BROdo Cosmico",
       raj: "Il Raj Maggiore",
-      telecomando: "Il Telecomando",
+      bouquet: "Bouquet Stellare",
       peoro: "Il Peoro Maggiore",
       nave: "La Nave di Federico",
     },

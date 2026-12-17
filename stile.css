@@ -84,7 +84,7 @@ button:focus-visible { outline: 2px solid var(--menta); outline-offset: 4px; }
 }
 #g-tappa.visibile { opacity: 1; }
 
-body[data-scena="gioco"] canvas { cursor: none; } /* su PC il cursore è la nave */
+body[data-ora="gioco"] canvas { cursor: none; } /* su PC il cursore è la nave */
 
 /* costellazione */
 [data-scena="costellazione"] .testo { padding-top: 46px; display: grid; gap: 10px; }

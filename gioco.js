@@ -126,7 +126,7 @@ function misura() {
   misuraZona();
 }
 function misuraZona() {
-  const s = $(`[data-scena="${scena}"]`), t = s.querySelector(".testo"), b = s.querySelector(".basso");
+  const s = $(`.scena[data-scena="${scena}"]`), t = s.querySelector(".testo"), b = s.querySelector(".basso");
   const rt = t && t.getBoundingClientRect(), rb = b && b.getBoundingClientRect();
   zona = { su: rt ? rt.top : 0, giu: rt ? rt.bottom : 0, base: rb ? rb.top : A };
   if (scena === "costellazione") preparaCostellazione();
@@ -135,7 +135,7 @@ function misuraZona() {
 const VELOCITA = { chiamata: 14, diario: 26, gioco: 150, costellazione: 3, auguri: 2, messaggio: 2, cielo: 0 };
 
 function vai(nome) {
-  scena = nome; tS = 0; document.body.dataset.scena = nome;
+  scena = nome; tS = 0; document.body.dataset.ora = nome;
   document.querySelectorAll(".scena").forEach((s) => {
     const si = s.dataset.scena === nome;
     s.classList.toggle("attiva", si); s.inert = !si;
@@ -490,25 +490,65 @@ function disegnaCostellazione(assorbi = 0) {
 const polvere = Array.from({ length: 34 }, () => ({ u: caso(-1, 1), v: Math.random(), s: caso(.02, .07), f: caso(0, TAU) }));
 let apertura = 0, pieno = 0, accensioneT = 0, velo = 0;
 
+// Il regalo: sfera nera opaca con ghiera zigrinata in alto, snodo e base rotonda con tre pulsanti.
+// (x, y) è il centro della lente; in tutto è alto 114 px sotto quel punto.
+const ALTO_PROIETTORE = 114, LENTE = 24;
 function disegnaProiettore(x, y, a) {
-  // y è il centro della lente, vista quasi di taglio: il proiettore punta verso l'alto
-  c.save(); c.translate(x, y); c.globalAlpha = a;
-  const r = 40, h = 52;
-  c.globalCompositeOperation = "lighter"; c.save(); c.translate(0, h + 24); c.scale(1, .16); brilla(LUCE, 0, 0, 300, a * .35 * apertura); c.restore(); c.globalCompositeOperation = "source-over"; c.globalAlpha = a;
-  // staffa a U
-  c.strokeStyle = "#8fa5a3"; c.lineWidth = 6; c.lineCap = "round"; c.lineJoin = "round";
-  c.beginPath(); c.moveTo(-r - 7, 26); c.lineTo(-r - 7, h + 12); c.quadraticCurveTo(-r - 7, h + 22, -r + 4, h + 22); c.lineTo(r - 4, h + 22); c.quadraticCurveTo(r + 7, h + 22, r + 7, h + 12); c.lineTo(r + 7, 26); c.stroke();
-  // corpo cilindrico
-  const g = c.createLinearGradient(-r, 0, r, 0);
-  g.addColorStop(0, "#77898a"); g.addColorStop(.22, "#f2ece0"); g.addColorStop(.6, "#c3ccc7"); g.addColorStop(1, "#41585c");
-  c.fillStyle = g; c.beginPath(); c.moveTo(-r, 0); c.lineTo(-r, h); c.ellipse(0, h, r, r * .3, 0, Math.PI, 0, true); c.lineTo(r, 0); c.closePath(); c.fill();
-  c.fillStyle = "#17333a"; for (let i = 0; i < 5; i++) { c.beginPath(); c.roundRect(-18 + i * 8, h - 11 + [0, 1.5, 2, 1.5, 0][i], 3.600, 12, 1.800); c.fill(); }
-  c.fillStyle = "#ff7a52"; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * (r + 7), 26, 5.500, 0, TAU); c.fill(); }
-  // lente
-  c.fillStyle = "#0b2027"; c.beginPath(); c.ellipse(0, 0, r, r * .36, 0, 0, TAU); c.fill();
+  const R = 41, CY = 41, luce = apertura;
+  c.save(); c.translate(x, y); c.lineCap = c.lineJoin = "round";
+  // alone sul tavolo
+  c.globalCompositeOperation = "lighter"; c.save(); c.translate(0, 111); c.scale(1, .15); brilla(LUCE, 0, 0, 290, a * (.1 + .3 * luce)); c.restore();
+  c.globalCompositeOperation = "source-over"; c.globalAlpha = a;
+
+  // base: tamburo basso con fascia argento
+  let g = c.createLinearGradient(-38, 0, 38, 0);
+  g.addColorStop(0, "#4c525b"); g.addColorStop(.18, "#a4abb3"); g.addColorStop(.6, "#7b828b"); g.addColorStop(1, "#3b4048");
+  c.fillStyle = g; c.beginPath(); c.roundRect(-37, 104, 74, 10, 4); c.fill();
+  g = c.createLinearGradient(-38, 0, 38, 0);
+  g.addColorStop(0, "#15181d"); g.addColorStop(.25, "#3a3f48"); g.addColorStop(.6, "#22262c"); g.addColorStop(1, "#0d0f13");
+  c.fillStyle = g; c.beginPath(); c.moveTo(-38, 109); c.lineTo(-38, 95); c.quadraticCurveTo(-38, 92.500, -35, 92.500);
+  c.bezierCurveTo(-22, 92, -15, 91, -11, 87); c.lineTo(11, 87); c.bezierCurveTo(15, 91, 22, 92, 35, 92.500); c.quadraticCurveTo(38, 92.500, 38, 95); c.lineTo(38, 109); c.closePath(); c.fill();
+  c.strokeStyle = "#6f8d96"; c.lineWidth = .9; c.globalAlpha = a * .75; c.stroke(); c.globalAlpha = a;
+  c.fillStyle = "#8f98a3"; for (let i = 0; i < 11; i++) { c.beginPath(); c.arc(-20 + i * 4, 90.600 + Math.abs(i - 5) * .1, .55, 0, TAU); c.fill(); }
+  // pannello con i tre pulsanti e le spie del timer
+  c.fillStyle = "#0a0c0f"; c.strokeStyle = "#3d444e"; c.lineWidth = .8; c.beginPath(); c.roundRect(-24, 96, 40, 8.500, 4.200); c.fill(); c.stroke();
+  for (let i = 0; i < 3; i++) { c.fillStyle = i === 0 && luce > 0 ? "#ffe6b8" : "#aab1ba"; c.beginPath(); c.arc(-18.500 + i * 8.500, 100.200, 2.900, 0, TAU); c.fill(); }
+  c.fillStyle = "#86e0cf"; for (let i = 0; i < 3; i++) { c.globalAlpha = a * (i === 1 ? 1 : .4); c.beginPath(); c.arc(9, 98 + i * 2.200, .75, 0, TAU); c.fill(); } c.globalAlpha = a;
+
+  // snodo
+  g = c.createLinearGradient(-5, 0, 5, 0); g.addColorStop(0, "#50565f"); g.addColorStop(.4, "#b3bac2"); g.addColorStop(1, "#434850");
+  c.fillStyle = g; c.beginPath(); c.ellipse(0, 87, 8, 3.200, 0, 0, TAU); c.fill(); c.fillRect(-4.500, 78, 9, 9);
+
+  // sfera, tagliata in alto dove poggia la ghiera
+  const taglio = Math.asin((7 - CY) / R);
+  const sfera = () => { c.beginPath(); c.arc(0, CY, R, taglio, Math.PI - taglio); c.closePath(); };
+  g = c.createRadialGradient(-11, CY - 14, 2, -4, CY - 4, R * 1.120);
+  g.addColorStop(0, "#8b929c"); g.addColorStop(.38, "#474d57"); g.addColorStop(.75, "#1b1e24"); g.addColorStop(1, "#0c0e12");
+  c.fillStyle = g; sfera(); c.fill();
+  c.save(); sfera(); c.clip();
+  // feritoie in basso e giunto a metà
+  c.strokeStyle = "#020305"; c.lineWidth = 1.700;
+  for (let i = -5; i <= 5; i++) { const k = i / 5.500; c.beginPath(); c.moveTo(k * 33, CY + 27 - Math.abs(k) * 4); c.quadraticCurveTo(k * 29, CY + 34, k * 21, CY + 38); c.stroke(); }
+  c.strokeStyle = "#05070a"; c.lineWidth = 1; c.beginPath(); c.ellipse(0, CY - 1, R, 2.400, 0, 0, Math.PI); c.stroke();
+  // riflesso caldo della luce accesa sulla calotta
+  if (luce > 0) { c.globalCompositeOperation = "lighter"; c.save(); c.translate(0, 8); c.scale(1, .42); brilla(LUCE, 0, 0, 96, a * .4 * luce); c.restore(); c.globalCompositeOperation = "source-over"; c.globalAlpha = a; }
   c.restore();
-  disegnaAnello(x, y, r - 2, .36, tempo * .15, STELLE, a);
-  c.save(); c.translate(x, y); c.scale(1, .42); c.globalCompositeOperation = "lighter"; brilla(LUCE, 0, 0, 74, a * (.15 + .85 * apertura)); brilla(BIANCA, 0, 0, 46, a * apertura); c.restore();
+  // controluce: la stacca dal buio della stanza
+  g = c.createLinearGradient(0, 4, 0, 82); g.addColorStop(0, luce > .5 ? "#ffe0ae" : "#9fb6bd"); g.addColorStop(.45, "#6f939c"); g.addColorStop(1, "#2c464e");
+  c.strokeStyle = g; c.lineWidth = 1.300; c.globalAlpha = a * .9; sfera(); c.stroke(); c.globalAlpha = a;
+  // levetta laterale
+  c.fillStyle = "#4b515a"; c.beginPath(); c.ellipse(34, CY - 17, 6.500, 4.600, .25, 0, TAU); c.fill();
+  g = c.createLinearGradient(34, 0, 43, 0); g.addColorStop(0, "#c3c9d0"); g.addColorStop(1, "#6a717b"); c.fillStyle = g; c.beginPath(); c.arc(38, CY - 16.500, 4.400, 0, TAU); c.fill();
+
+  // ghiera: le 48 tacche diventano la zigrinatura
+  g = c.createLinearGradient(-LENTE, 0, LENTE, 0); g.addColorStop(0, "#4d535c"); g.addColorStop(.35, "#a9b0b8"); g.addColorStop(1, "#4a5059");
+  c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, LENTE + 1, (LENTE + 1) * .32, 0, Math.PI, 0); c.lineTo(LENTE + 2, 5.500); c.ellipse(0, 5.500, LENTE + 2, (LENTE + 2) * .32, 0, 0, Math.PI); c.closePath(); c.fill();
+  c.strokeStyle = "#2a2e35"; c.lineWidth = .9; c.beginPath();
+  for (let i = 0; i <= 24; i++) { const t = i / 24 * Math.PI, px = Math.cos(t), py = Math.sin(t) * .32; c.moveTo(px * (LENTE + 1), py * (LENTE + 1) + .8); c.lineTo(px * (LENTE + 2), py * (LENTE + 2) + 5); } c.stroke();
+  c.fillStyle = "#0b1216"; c.beginPath(); c.ellipse(0, 0, LENTE, LENTE * .32, 0, 0, TAU); c.fill();
+  c.restore();
+  disegnaAnello(x, y, LENTE, .32, tempo * .15, STELLE, a);
+  c.save(); c.translate(x, y); c.scale(1, .4); c.globalCompositeOperation = "lighter"; brilla(LUCE, 0, 0, 58, a * (.12 + .88 * luce)); brilla(BIANCA, 0, 0, 38, a * luce); c.restore();
   c.globalAlpha = 1; c.globalCompositeOperation = "source-over";
 }
 
@@ -539,7 +579,7 @@ function disegnaProiezione(dt) {
       c.fillStyle = g;
       for (let i = 0; i < 6; i++) {
         const o = calmo ? 0 : Math.sin(tempo * .5 + i * 1.9) * .16, w = [1.02, .86, .68, .5, .32, .16][i];
-        c.globalAlpha = forza * .34; c.beginPath(); c.moveTo(x - 24, y); c.lineTo(x + 24, y); c.lineTo(L / 2 + rx * (w + o), meta); c.lineTo(L / 2 - rx * (w - o), meta); c.fill();
+        c.globalAlpha = forza * .34; c.beginPath(); c.moveTo(x - 17, y); c.lineTo(x + 17, y); c.lineTo(L / 2 + rx * (w + o), meta); c.lineTo(L / 2 - rx * (w - o), meta); c.fill();
       }
       for (const p of polvere) { p.v = (p.v + p.s * dt) % 1; const yy = mix(y, meta, p.v), xx = x + p.u * mix(20, rx * .9, p.v) + Math.sin(tempo + p.f) * 4; brilla(LUCE, xx, yy, 6, forza * .6 * Math.sin(p.v * Math.PI)); }
     }
@@ -551,7 +591,7 @@ function disegnaProiezione(dt) {
 // ───────────── il cielo da esplorare ─────────────
 const GIRO = 2400; // il cielo si richiude dopo 2400 px
 const NEB_X = 60, NEB_Y = 720; // quale pezzo di nebulosa sta dietro agli auguri
-const cielo = { x: 0, y: 0, vx: 0, vy: 0, trovate: 0, fine: false };
+const cielo = { x: 0, y: 0, vx: 0, vy: 0, trovate: 0, sotto: null };
 const astri = Array.from({ length: 460 }, () => ({ x: Math.random() * GIRO, y: caso(-900, 900), d: 3 + Math.random() ** 4 * 15, f: caso(0, TAU), m: Math.random() }));
 const chiudi = (n) => Array.from({ length: n }, (_, i) => [i, (i + 1) % n]);
 
@@ -567,11 +607,18 @@ function lana(cx, cy, rx, ry, n) {
   let o = `M${q(0)}`; for (let i = 1; i <= n; i++) { const a = q(i - 1), b = q(i), r = (Math.hypot(b[0] - a[0], b[1] - a[1]) * .56).toFixed(1); o += `A${r},${r} 0 0 1 ${b}`; }
   return o + "Z";
 }
+// Fiori: petali tondi oppure a punta di stella; foglia tra due punti
+function petali(x, y, r, n, stella, giro) {
+  let o = ""; const q = (a, d) => `${(x + Math.cos(a) * d).toFixed(1)},${(y + Math.sin(a) * d).toFixed(1)}`, m = Math.PI / n;
+  for (let i = 0; i < n; i++) { const a = giro - Math.PI / 2 + i / n * TAU; o += stella ? `M${x},${y}Q${q(a - m * 1.15, r * .72)} ${q(a, r)}Q${q(a + m * 1.15, r * .72)} ${x},${y}Z` : `M${x},${y}C${q(a - m * 1.5, r * .8)} ${q(a - m * .9, r * 1.12)} ${q(a, r)}C${q(a + m * .9, r * 1.12)} ${q(a + m * 1.5, r * .8)} ${x},${y}Z`; }
+  return o;
+}
+function foglia(x0, y0, x1, y1, w) { const d = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / d * w, ny = (x1 - x0) / d * w, mx = (x0 + x1) / 2, my = (y0 + y1) / 2; return `M${x0},${y0}Q${mx + nx},${my + ny} ${x1},${y1}Q${mx - nx},${my - ny} ${x0},${y0}Z`; }
 const tondo = (x, y, r, ry = r) => `M${x - r},${y}a${r},${ry} 0 1 0 ${r * 2},0a${r},${ry} 0 1 0 ${-r * 2},0Z`;
 
 // Ogni figura: p = stelle, l = linee tra le stelle (unità -1..1); arte = illustrazione (unità -100..100)
-// Ogni tratto dell'illustrazione: [tracciato, riempimento, contorno, spessore]
-const CREMA = "#fff1d6", SCURO = "#0b222a", BRUNO = "#e39a5b", OCRA = "#f0a94e", ROSA = "#ff8f78", MARE = "#86e0cf";
+// Ogni tratto dell'illustrazione: [tracciato, riempimento, contorno, spessore, spostamento]
+const CREMA = "#fff1d6", SCURO = "#0b222a", OCRA = "#f0a94e", ROSA = "#ff8f78", MARE = "#86e0cf", ALBICOCCA = "#f6c48d";
 const FIGURE = [
   { id: "brodo",
     p: [[-.82, .05], [-.64, .54], [-.3, .84], [.3, .84], [.64, .54], [.82, .05], [0, .25], [-.38, -.28], [-.24, -.55], [-.38, -.85], [0, -.3], [.14, -.6], [0, -.94], [.38, -.28], [.52, -.55], [.38, -.85]],
@@ -587,36 +634,62 @@ const FIGURE = [
       ["M-30,11c3,-9 17,-9 19,0c-4,5 -15,5 -19,0zM20,11c3,-8 15,-8 17,0c-4,4 -13,4 -17,0zM-4,4c3,-8 14,-8 16,0c-3,4 -13,4 -16,0z", "#fff3cf", "#a8662a", 1.6],
       ["M-38,-22C-54,-40 -20,-52 -34,-70S-22,-96 -34,-104M0,-24C-16,-44 18,-58 4,-78S16,-100 4,-112M38,-22C22,-40 56,-52 42,-70S54,-96 42,-104", null, "#ffffff99", 5],
     ] },
-  { id: "raj", // basset griffon vendéen: lungo, basso, pelo ruvido, orecchie pendenti, barba e sopracciglia
-    p: [[-.76, -.38], [-.52, -.52], [-.28, -.38], [-.22, .08], [-.52, .32], [-.82, .08], [-.97, .2], [-.06, .2], [.24, -.12], [.72, -.1], [.88, -.4], [.98, -.72], [.84, .34], [.76, .8], [-.3, .8], [-.22, .46], [-.52, -.06]],
+  { id: "raj", // briquet griffon vendéen: albicocca e bianco, orecchie corte e scure, striscia bianca sul muso
+    p: [[-.78, -.54], [-.54, -.68], [-.3, -.54], [-.24, -.08], [-.54, .14], [-.84, -.08], [-1, -.2], [-.08, -.2], [.2, -.15], [.6, -.12], [.72, -.46], [.83, -.84], [.74, .32], [.6, .87], [-.3, .87], [-.34, .4], [-.54, -.22]],
     l: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0], [0, 6], [2, 7], [2, 8], [8, 9], [9, 10], [10, 11], [9, 12], [12, 13], [12, 15], [15, 14], [3, 15]],
     arte: [
-      // coda a sciabola, allegra
-      [`M68,0C74,-22 78,-52 93,-84${pelo(93, -84, 90, 6, 6, 12, -1)}Z`, CREMA, SCURO, 2],
-      // zampe dietro, corpo lungo e basso, zampe davanti corte
-      ["M-8,46L-9,72C-20,73 -20,82 -11,82L12,82L14,46ZM46,46L46,72C35,73 35,82 44,82L66,82L68,46Z", "#cdbfa5", SCURO, 2],
-      [`M-34,-6C0,-15 40,-11 70,-10C90,-6 96,20 89,56${pelo(89, 56, -40, 61, 12, 13, 1)}C-52,38 -48,6 -34,-6Z`, CREMA, SCURO, 2.400],
-      [`M18,-12.500C36,-12 54,-11 68,-10C84,-2 82,20 66,22${pelo(66, 22, 24, 17, 5, 8, 1)}C10,8 10,-8 18,-12.500Z`, BRUNO, null, 0],
-      ["M-10,14q5,6 3,13M4,24q5,6 3,13M40,32q5,5 3,12M-22,30q5,6 3,12M58,34q5,5 3,12M20,36q5,5 3,11", null, "#cbb48c", 2],
-      [`M-46,52L-45,71C-58,73 -58,82 -47,82L-14,82L-14,52${pelo(-14, 52, -46, 52, 3, 12, 1)}Z`, CREMA, SCURO, 2],
-      [`M62,50L62,71C50,73 50,82 61,82L91,82L92,50${pelo(92, 50, 62, 50, 3, 12, 1)}Z`, CREMA, SCURO, 2],
-      ["M-50,82v-5M-42,82v-5M58,82v-5M66,82v-5", null, SCURO, 1.600],
-      // testa
-      [`M-78,-34${pelo(-78, -34, -26, -34, 6, 12, -1)}C-18,-20 -18,-6 -20,10${pelo(-20, 10, -50, 27, 4, 13, -1)}${pelo(-50, 27, -84, 10, 4, 13, -1)}C-86,-6 -86,-20 -78,-34Z`, CREMA, SCURO, 2.400],
-      // orecchie lunghe e pelose
-      [`M-73,-40C-96,-42 -106,-8 -104,20${pelo(-104, 20, -84, 22, 3, 12, 1)}C-76,2 -70,-18 -73,-40Z`, BRUNO, SCURO, 2.200],
-      [`M-31,-40C-8,-42 2,-8 0,20${pelo(0, 20, -20, 22, 3, 12, -1)}C-28,2 -34,-18 -31,-40Z`, BRUNO, SCURO, 2.200],
-      // occhi, sopracciglia che ci cadono sopra, baffi, tartufo
-      [tondo(-64, -17, 5.600) + tondo(-40, -17, 5.600), "#3a2114", null, 0], [tondo(-65.500, -18.500, 1.800) + tondo(-41.500, -18.500, 1.800), "#ffffff", null, 0],
-      [`M-54,-27Q-66,-39 -77,-25${pelo(-77, -25, -54, -27, 4, 6.500, 1)}ZM-50,-27Q-38,-39 -27,-25${pelo(-27, -25, -50, -27, 4, 6.500, -1)}Z`, "#fffaf0", "#8d7a5e", 1.300],
-      ["M-54,5C-64,4 -74,10 -80,18M-54,7C-62,10 -69,17 -71,26M-50,5C-40,4 -30,10 -24,18M-50,7C-42,10 -35,17 -33,26M-52,0L-52,10", null, "#8d7a5e", 1.800],
-      ["M-63,-7C-61,-15 -43,-15 -41,-7C-42,1 -50,4 -52,4C-54,4 -62,1 -63,-7Z", SCURO, null, 0], [tondo(-55, -8.500, 3, 1.600), "#ffffffaa", null, 0],
+      // coda a sciabola, allegra, con la punta chiara
+      [`M56,-4C62,-28 67,-54 83,-86${pelo(83, -86, 78, 4, 6, 11, -1)}Z`, ALBICOCCA, SCURO, 2],
+      [`M73,-62C76,-70 79,-78 83,-86${pelo(83, -86, 82, -56, 2, 10, -1)}Z`, CREMA, null, 0],
+      // zampe dietro, corpo, zampe davanti
+      ["M-8,32L-7,79C-17,81 -17,88 -8,88L13,88L14,32ZM24,28L31,56L27,79C17,81 17,88 27,88L47,88L54,30Z", "#cdb08a", SCURO, 2],
+      [`M-34,-12C0,-18 36,-16 58,-13C78,-8 82,12 76,34${pelo(76, 34, -38, 44, 10, 11, 1)}C-50,26 -48,-2 -34,-12Z`, CREMA, SCURO, 2.400],
+      [`M-22,-14C10,-17 40,-15 57,-12C76,-7 80,10 75,26${pelo(75, 26, -14, 22, 8, 9, 1)}C-22,10 -26,-4 -22,-14Z`, ALBICOCCA, null, 0],
+      ["M-2,-6q7,5 6,14M16,-9q7,6 6,15M34,-8q7,6 5,15M52,-5q6,6 4,14M8,6q6,5 5,12M28,7q6,5 4,12M46,8q5,5 3,11", null, "#fff1d6bb", 2.200],
+      ["M-24,20q5,6 3,12M-10,27q5,5 3,10M12,27q5,5 3,9M34,28q5,4 3,8", null, "#cbb48c", 2],
+      [`M-44,34L-41,78C-53,80 -53,88 -43,88L-18,88L-17,34${pelo(-17, 34, -44, 34, 3, 12, 1)}Z`, CREMA, SCURO, 2],
+      [`M48,28C48,42 54,50 53,60L50,78C39,80 39,88 49,88L72,88C72,74 76,60 79,46L79,28${pelo(79, 28, 48, 28, 3, 12, 1)}Z`, CREMA, SCURO, 2],
+      ["M-46,88v-5M-38,88v-5M46,88v-5M54,88v-5", null, SCURO, 1.600],
+      // testa (spostata più in alto del corpo con l'ultimo valore)
+      ...[
+        [`M-78,-34${pelo(-78, -34, -26, -34, 6, 12, -1)}C-18,-20 -18,-6 -20,10${pelo(-20, 10, -50, 27, 4, 13, -1)}${pelo(-50, 27, -84, 10, 4, 13, -1)}C-86,-6 -86,-20 -78,-34Z`, ALBICOCCA, SCURO, 2.400],
+        // striscia bianca dalla fronte, che si allarga su muso e barba
+        [`M-52,-41C-47,-34 -47,-22 -43,-12 -33,-5C-25,0 -22,5 -22,10${pelo(-22, 10, -50, 25, 4, 11, -1)}${pelo(-50, 25, -82, 10, 4, 11, -1)}C-82,5 -79,0 -71,-5C-61,-12 -57,-22 -52,-41Z`, "#fff8ea", null, 0],
+        // orecchie corte, piegate e scure, con i ciuffi chiari che ci cadono sopra
+        [`M-70,-39C-88,-46 -103,-28 -102,-6${pelo(-102, -6, -82, 2, 4, 10, 1)}C-75,-10 -69,-22 -70,-39Z`, "#6a554a", SCURO, 2.200],
+        [`M-34,-39C-16,-46 -1,-28 -2,-6${pelo(-2, -6, -22, 2, 4, 10, -1)}C-29,-10 -35,-22 -34,-39Z`, "#6a554a", SCURO, 2.200],
+        ["M-93,-24q-4,8 -3,16M-85,-18q-3,8 -2,15M-11,-24q4,8 3,16M-19,-18q3,8 2,15", null, "#8b7365", 2],
+        [`M-68,-42C-80,-45 -90,-40 -95,-29${pelo(-95, -29, -71, -22, 4, 10, 1)}Z`, ALBICOCCA, "#9a6a3c", 1.200],
+        [`M-36,-42C-24,-45 -14,-40 -9,-29${pelo(-9, -29, -33, -22, 4, 10, -1)}Z`, ALBICOCCA, "#9a6a3c", 1.200],
+        // occhi, sopracciglia che ci cadono sopra, baffi, tartufo
+        [tondo(-65, -16, 5.600) + tondo(-39, -16, 5.600), "#3a2114", null, 0], [tondo(-66.500, -17.500, 1.800) + tondo(-40.500, -17.500, 1.800), "#ffffff", null, 0],
+        [`M-56,-26Q-67,-38 -77,-24${pelo(-77, -24, -56, -26, 4, 6.500, 1)}ZM-48,-26Q-37,-38 -27,-24${pelo(-27, -24, -48, -26, 4, 6.500, -1)}Z`, "#fde3bf", "#9a6a3c", 1.300],
+        ["M-54,5C-64,4 -74,10 -80,18M-54,7C-62,10 -69,17 -71,26M-50,5C-40,4 -30,10 -24,18M-50,7C-42,10 -35,17 -33,26M-52,0L-52,10", null, "#a58f70", 1.800],
+        ["M-64,-7C-62,-16 -42,-16 -40,-7C-41,2 -49,5 -52,5C-55,5 -63,2 -64,-7Z", SCURO, null, 0], [tondo(-55, -9, 3.200, 1.700), "#ffffffaa", null, 0],
+      ].map((t) => [...t, [-2, -17]]),
     ] },
-  { id: "telecomando", p: [[-.36, -1], [.36, -1], [.36, 1], [-.36, 1], [0, -.68], [0, -.36], [.2, -.14], [0, .08], [-.2, -.14], [-.14, .5], [.14, .5]], l: [...chiudi(4), [5, 6], [6, 7], [7, 8], [8, 5], [9, 10]],
+  { id: "bouquet", // un mazzo di fiori, alcuni con i petali a stella
+    p: [[0, -.42], [-.43, -.36], [.43, -.38], [-.24, -.78], [.26, -.8], [-.66, -.04], [.66, -.04], [0, .5], [-.27, .84], [.27, .84], [-.74, -.62], [.76, -.62]],
+    l: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [2, 6], [5, 7], [6, 7], [7, 8], [7, 9], [8, 9], [1, 10], [2, 11]],
     arte: [
-      ["M-22,-100L22,-100Q36,-100 36,-86L36,86Q36,100 22,100L-22,100Q-36,100 -36,86L-36,-86Q-36,-100 -22,-100Z", "#31525a", CREMA, 2.500],
-      [tondo(0, -68, 8), ROSA, SCURO, 1.500], [tondo(0, -14, 24), "#1b3840", CREMA, 1.800], [tondo(0, -14, 8), CREMA, null, 0],
-      [tondo(-14, 34, 6) + tondo(14, 34, 6) + tondo(-14, 52, 6) + tondo(14, 52, 6) + tondo(-14, 70, 6) + tondo(14, 70, 6), MARE, SCURO, 1.200],
+      // foglie e rametti dietro ai fiori
+      [foglia(-30, -20, -74, -62, 13) + foglia(30, -20, 76, -62, 13) + foglia(-14, -30, -52, -90, 12) + foglia(14, -30, 54, -92, 12) + foglia(0, -40, 2, -108, 11) + foglia(-34, -10, -84, -28, 12) + foglia(34, -10, 84, -28, 12), "#5fae8d", SCURO, 2],
+      ["M-30,-20L-70,-58M30,-20L72,-58M-14,-30L-50,-86M14,-30L52,-88", null, "#3c7c66", 1.600],
+      // gambi e carta
+      ["M-12,70L-20,102M-4,70L-6,104M5,70L8,104M13,70L22,101", null, "#5fae8d", 5],
+      ["M-70,-6C-40,-26 40,-26 70,-6L15,54L-15,54Z", "#c9b48f", SCURO, 2.400],
+      ...[
+        [-26, -76, 23, 6, false, "#86e0cf", "#fff8ea", .2], [28, -78, 23, 5, true, "#f0a94e", "#fff8ea", -.3],
+        [-46, -38, 25, 5, true, "#ff8f78", "#ffe6b8", .1], [46, -40, 25, 7, false, "#c6b3f0", "#f0a94e", .3],
+        [-22, -12, 18, 5, true, "#ffd58a", "#ff8f78", .5], [24, -12, 18, 6, false, "#ff8f78", "#fff8ea", .1],
+        [0, -44, 31, 9, false, "#fff8ea", "#f0a94e", 0],
+      ].flatMap(([x, y, raggio, n, stella, petalo, cuore, giro]) => [[petali(x, y, raggio, n, stella, giro), petalo, SCURO, 1.800], [tondo(x, y, raggio * .3), cuore, SCURO, 1.500]]),
+      [[[-64, -50], [66, -52], [-8, -96], [8, -92], [-58, -72], [60, -74], [-2, -8]].map(([x, y]) => tondo(x, y, 3.400)).join(""), "#ffffff", SCURO, 1],
+      // lembi davanti della carta, fiocco
+      ["M-70,-6C-48,2 -12,24 15,54L-15,54Z", CREMA, SCURO, 2.400], ["M70,-6C48,2 12,24 -15,54L15,54Z", "#efdcb8", SCURO, 2.400],
+      ["M-14,56L-30,86Q0,78 30,86L14,56Z", CREMA, SCURO, 2.400],
+      ["M-4,58L-20,88L-12,86L-8,93L4,60ZM4,58L20,88L12,86L8,93L-4,60Z", "#e8705a", SCURO, 1.800],
+      ["M0,55C-16,36 -38,40 -36,54C-36,68 -16,70 0,57C16,70 36,68 36,54C38,40 16,36 0,55Z", ROSA, SCURO, 2.200], [tondo(0, 56, 7), "#e8705a", SCURO, 2],
     ] },
   { id: "peoro", // una pecora un po' scema: occhi che vanno ognuno per conto suo e lingua di fuori
     p: [[-.7, -.44], [-.45, -.64], [-.2, -.44], [-.24, .08], [-.45, .26], [-.66, .08], [-.98, -.2], [.14, -.36], [.46, -.42], [.78, -.18], [.84, .16], [.6, .46], [.06, .5], [-.02, .92], [.48, .92], [.76, .92], [-.57, -.18], [-.33, -.22]],
@@ -652,39 +725,46 @@ const FIGURE = [
 for (const f of FIGURE) {
   f.tela = nuovaTela(750, 750); const k = f.tela.getContext("2d");
   k.translate(375, 375); k.scale(3, 3); k.lineJoin = k.lineCap = "round";
-  for (const [d, pieno, bordo, spess] of f.arte) {
-    const t = new Path2D(d);
+  for (const [d, pieno, bordo, spess, [sx, sy] = [0, 0]] of f.arte) {
+    const t = new Path2D(d); k.save(); k.translate(sx, sy);
     if (pieno) { k.fillStyle = pieno; k.fill(t); }
     if (bordo) { k.strokeStyle = bordo; k.lineWidth = spess; k.stroke(t); }
+    k.restore();
   }
 }
 
 const avvolgi = (d) => ((d + GIRO / 2) % GIRO + GIRO) % GIRO - GIRO / 2;
 function iniziaCielo() {
-  Object.assign(cielo, { vx: 34, vy: 0, trovate: 0, fine: false });
+  clearTimeout(festa); Object.assign(cielo, { vx: 34, vy: 0, trovate: 0, sotto: null });
   FIGURE.forEach((f) => { f.t = -1; f.vista = 0; });
   $("#s-nome").classList.remove("visibile"); $("#s-nome").textContent = ""; contaCielo();
   $("#s-aiuto").textContent = TESTI.cielo.istruzioni;
 }
 function contaCielo() { $("#s-conta").textContent = TESTI.cielo.trovate.replace("{n}", cielo.trovate).replace("{tot}", FIGURE.length); }
-let spegniNome;
+let festa;
 function aggiornaCielo(dt) {
   if (!dito) { cielo.x += cielo.vx * dt; cielo.y += cielo.vy * dt; cielo.vx = insegui(cielo.vx, calmo ? 0 : 10, 1.6, dt); cielo.vy = insegui(cielo.vy, 0, 3, dt); }
   cielo.y = limita(cielo.y, -260, 260);
   for (const f of FIGURE) {
-    if (f.t >= 0) { f.t += dt; continue; }
-    const vicino = tS > 1.6 && Math.abs(avvolgi(f.x - cielo.x)) < Math.min(L * .24, 150) && Math.abs(f.y - cielo.y) < A * .2;
+    if (f.t >= 0) f.t += dt;
+    // per far sparire il nome bisogna allontanarsi un po' di più che per farlo comparire: così non sfarfalla
+    const largo = cielo.sotto === f ? 1.35 : 1;
+    const vicino = tS > 1.6 && Math.abs(avvolgi(f.x - cielo.x)) < Math.min(L * .24, 150) * largo && Math.abs(f.y - cielo.y) < A * .2 * largo;
     f.vista = vicino ? f.vista + dt : 0;
     if (f.vista > .3) {
-      f.t = 0; cielo.trovate++; contaCielo(); Suoni.trovata();
-      const el = $("#s-nome"); el.textContent = TESTI.cielo.nomi[f.id] || ""; el.classList.add("visibile"); clearTimeout(spegniNome);
-      if (cielo.trovate === FIGURE.length) spegniNome = setTimeout(() => {
-        $("#s-aiuto").textContent = TESTI.cielo.fine; if (scena !== "cielo") return;
-        for (let i = 0; i < 7; i++) setTimeout(() => { if (scena === "cielo") { supernova(caso(.15, .85) * L, caso(.2, .75) * A, caso(.8, 1.3)); Suoni.supernova(); } }, i * 330);
-      }, 2200);
-      else spegniNome = setTimeout(() => el.classList.remove("visibile"), 3200);
-    }
+      if (cielo.sotto !== f) { cielo.sotto = f; $("#s-nome").textContent = TESTI.cielo.nomi[f.id] || ""; $("#s-nome").classList.add("visibile"); }
+      if (f.t < 0) scopri(f);
+    } else if (!vicino && cielo.sotto === f) { cielo.sotto = null; $("#s-nome").classList.remove("visibile"); }
   }
+}
+function scopri(f) {
+  f.t = 0; cielo.trovate++; contaCielo(); Suoni.trovata();
+  if (cielo.trovate < FIGURE.length) return;
+  festa = setTimeout(() => {
+    if (scena !== "cielo") return;
+    $("#s-aiuto").textContent = TESTI.cielo.fine;
+    for (let i = 0; i < 7; i++) setTimeout(() => { if (scena === "cielo") { supernova(caso(.15, .85) * L, caso(.2, .75) * A, caso(.8, 1.3)); Suoni.supernova(); } }, i * 330);
+  }, 2200);
 }
 function disegnaStelleCielo(k) {
   for (const s of astri) {
@@ -726,7 +806,7 @@ function bersaglioAnello() {
   if (scena === "chiamata") return { x: L / 2, y: (zona.su + zona.giu) / 2, r: Math.min(L * .455, 210, (zona.base - 40) / 2), a: 1 };
   if (scena === "diario") return { x: L / 2 + Math.min(L, 480) * .36, y: 70, r: Math.min(L, 480) * .56, a: .34 };
   if (scena === "costellazione") return { x: L / 2, y: A * .5, r: Math.max(L, A) * .75, a: 0 };
-  return { x: L / 2, y: zona.base - 94, r: 38, a: 1 };
+  return { x: L / 2, y: zona.base - ALTO_PROIETTORE - 10, r: LENTE, a: 1 };
 }
 function quadro(dt) {
   tempo += dt; tS += dt;
@@ -809,7 +889,7 @@ clic("#b-rispondi", () => { Suoni.avvia(); Suoni.tocco(); vai("diario"); });
 clic("#b-comandi", () => { Suoni.avvia(); Suoni.tocco(); vai("gioco"); });
 clic("#b-salta", () => { $("#c-esito").textContent = ""; lampo = calmo ? .3 : .8; Suoni.salto(); vai("costellazione"); });
 clic("#b-accendi", () => {
-  Suoni.accensione(); Suoni.auguri(); accensioneT = 0; anello.r = 38; anello.a = 0; vai("auguri");
+  Suoni.accensione(); Suoni.auguri(); accensioneT = 0; anello.r = LENTE; anello.a = 0; vai("auguri");
   const b = bersaglioAnello(); anello.x = b.x; anello.y = b.y;
   for (let i = 0; i < 6; i++) setTimeout(() => { if (scena === "auguri") supernova(caso(.15, .85) * L, caso(.08, .5) * A, caso(.6, 1)); }, 2300 + i * 620);
 });
