@@ -87,7 +87,7 @@ const TESTI = {
       raj: "Il Raj Maggiore",
       bouquet: "Bouquet Stellare",
       peoro: "Il Peoro Maggiore",
-      nave: "La Nave di Federico",
+      arco: "L'Arco-lizzato",
     },
     fine: "Le hai trovate tutte. Le prossime cercale sul soffitto.",
     indietro: "Torna agli auguri",
