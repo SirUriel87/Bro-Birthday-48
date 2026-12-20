@@ -40,7 +40,8 @@ const TESTI = {
     14: "Moto Aprilia spaziale sbloccata",
     16: "Copilota Serena si è aggiunta alla crew",
     35: "Promozione copilota Serena a co-capitano",
-    45: "Seconda Mascotte di bordo, Raj, si unisce alla crew"
+    38: "Mascotte di bordo, Alvin, si unisce alla crew",
+    45: "Seconda mascotte di bordo, Raj, si unisce alla crew"
   },
 
   // Quando si raccoglie un potenziamento
