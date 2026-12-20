@@ -35,14 +35,12 @@ const TESTI = {
   // 3. Frasi che compaiono durante il gioco, quando si raggiunge quell'anno.
   //    È il posto giusto per i ricordi veri: aggiungi, togli, cambia i numeri.
   tappe: {
-    1: "Prima orbita completata",
     6: "Primo giorno di scuola",
-    14: "Motorino spaziale sbloccato",
-    18: "Patente di pilota",
-    24: "Metà rotta, motori caldi",
-    30: "Trenta. Scudi ancora perfetti",
-    40: "Quaranta. Scudi quasi perfetti",
-    47: "Ne manca una",
+    9: "Nascita del tuo bro cosmico preferito",
+    14: "Moto Aprilia spaziale sbloccata",
+    16: "Copilota Serena si è aggiunta alla crew",
+    35: "Promozione copilota Serena a co-capitano",
+    45: "Seconda Mascotte di bordo, Raj, si unisce alla crew"
   },
 
   // Quando si raccoglie un potenziamento
